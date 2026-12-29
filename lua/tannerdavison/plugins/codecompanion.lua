@@ -70,7 +70,6 @@ MCP tools (use @server__toolname syntax ONLY - never use @{mcphub} group for fil
 - @filesystem__write_file, @filesystem__read_file, @filesystem__edit_file, @filesystem__create_directory, @filesystem__list_directory
 - @neovim__write_file, @neovim__read_file, @neovim__edit_file, @neovim__execute_lua, @neovim__execute_command
 - @github__create_issue, @github__get_issue, @github__create_pull_request, @github__get_file_contents, @github__search_code, @github__push_files
-- @tavily__tavily_search
 - @memory__create_entities, @memory__search_nodes
 - @fetch__fetch
 - @context7__resolve-library-id, @context7__query-docs
@@ -224,7 +223,7 @@ Chat:  <leader>kc    Actions: <leader>ka
 Buffer: <leader>kb   Help: <leader>kh
 
 MCP Tools (@name):
-  @filesystem  @fetch  @tavily  @context7
+  @filesystem  @fetch  @context7
   @github  @git  @figma  @browser_tools
   @sequentialthinking  @memory  @neovim
 
@@ -300,19 +299,8 @@ MCP Hub: <leader>ms
       end)
     end, { desc = "Search with Claude" })
 
-    -- Web research
-    keymap("n", "<leader>kw", function()
-      vim.ui.input({ prompt = "Research: " }, function(input)
-        if input then
-          vim.cmd("CodeCompanionChat")
-          vim.defer_fn(function()
-            local prompt = "@tavily " .. input .. " - summarize findings"
-            vim.fn.setreg("+", prompt)
-            vim.notify("Research prompt ready! Paste with Ctrl+V", vim.log.levels.INFO)
-          end, 300)
-        end
-      end)
-    end, { desc = "Web research" })
+    -- Web research (<leader>kw) disabled: Tavily API limit reached. Re-enable together
+    -- with the "tavily" server in mcpservers.json5 (set "disabled": false).
 
     -- Startup check
     vim.defer_fn(function()

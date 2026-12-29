@@ -23,7 +23,7 @@
       "env": {
         "TAVILY_API_KEY": "${TAVILY_API_KEY}"
       },
-      "disabled": false,
+      "disabled": true,
       "command": "npx",
       "args": [
         "-y",

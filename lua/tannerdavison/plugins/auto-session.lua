@@ -23,7 +23,7 @@ return {
 		})
 		local keymap = vim.keymap
 		-- Use the new AutoSession commands (note the capital 'A')
-		keymap.set("n", "<leader>wr", "<cmd>AutoSession restore<CR>", { desc = "Restore session for cwd" })
+		keymap.set("n", "<leader>wR", "<cmd>AutoSession restore<CR>", { desc = "Restore session for cwd" })
 		keymap.set("n", "<leader>ws", "<cmd>AutoSession save<CR>", { desc = "Save session for auto session root dir" })
 		keymap.set("n", "<leader>wd", "<cmd>AutoSession delete<CR>", { desc = "Delete a session" })
 		keymap.set("n", "<leader>wf", "<cmd>AutoSession search<CR>", { desc = "Search sessions" })

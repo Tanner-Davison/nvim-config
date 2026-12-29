@@ -37,42 +37,59 @@ end, { desc = "Change to current file's directory" })
 -- Split windows
 keymap.set("n", "<leader>sv", "<cmd>vsplit<CR>", { desc = "Split window vertically" })
 keymap.set("n", "<leader>sh", "<cmd>split<CR>", { desc = "Split window horizontally" })
--- WSL-friendly window equalization - back to what actually worked
+-- Equalize splits, but leave sidebar windows (Snacks explorer, nvim-tree) at their current size.
+-- Sidebar windows are pinned with 'winfixwidth'/'winfixheight' for the duration of the
+-- equalize (:wincmd = honors those), then their previous settings are restored.
+local sidebar_filetypes = {
+	snacks_picker_list = true,
+	snacks_picker_input = true,
+	snacks_picker_preview = true,
+	NvimTree = true,
+}
 keymap.set("n", "<leader>se", function()
-	-- Get all normal windows
-	local wins = {}
+	local pinned = {}
+	local normal_count = 0
 	for _, win in ipairs(vim.api.nvim_list_wins()) do
-		local config = vim.api.nvim_win_get_config(win)
-		if config.relative == "" then -- Normal window, not floating
-			table.insert(wins, win)
+		if vim.api.nvim_win_get_config(win).relative == "" then -- skip floating windows
+			local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+			if sidebar_filetypes[ft] then
+				table.insert(pinned, {
+					win = win,
+					fixwidth = vim.wo[win].winfixwidth,
+					fixheight = vim.wo[win].winfixheight,
+				})
+				vim.wo[win].winfixwidth = true
+				vim.wo[win].winfixheight = true
+			else
+				normal_count = normal_count + 1
+			end
 		end
 	end
 
-	if #wins < 2 then
-		vim.notify("Only one window - nothing to equalize", vim.log.levels.INFO)
+	if normal_count < 2 then
+		-- nothing to equalize: undo the pinning and bail
+		for _, p in ipairs(pinned) do
+			vim.wo[p.win].winfixwidth = p.fixwidth
+			vim.wo[p.win].winfixheight = p.fixheight
+		end
+		vim.notify("Only one editing window - nothing to equalize", vim.log.levels.INFO)
 		return
 	end
 
-	-- Use the exact method that WAS working before
-	-- Manual equalization as you confirmed worked (but affected cmd line)
-	local total_width = vim.o.columns
-	local total_height = vim.o.lines
-	local win_width = math.floor(total_width / #wins)
-	local win_height = math.floor(total_height / #wins)
-
-	-- Store original cmdheight before resizing
+	-- :wincmd = can change the command-line height; keep it as it was
 	local orig_cmdheight = vim.o.cmdheight
-
-	for _, win in ipairs(wins) do
-		pcall(vim.api.nvim_win_set_width, win, win_width)
-		pcall(vim.api.nvim_win_set_height, win, win_height)
-	end
-
-	-- Restore command line height immediately after
+	vim.cmd("wincmd =")
 	vim.o.cmdheight = orig_cmdheight
 
-	vim.notify("Splits equalized (manual method)", vim.log.levels.INFO)
-end, { desc = "Make splits equal size (WSL-friendly)" })
+	for _, p in ipairs(pinned) do
+		if vim.api.nvim_win_is_valid(p.win) then
+			vim.wo[p.win].winfixwidth = p.fixwidth
+			vim.wo[p.win].winfixheight = p.fixheight
+		end
+	end
+
+	vim.notify("Splits equalized (sidebar left alone)", vim.log.levels.INFO)
+end, { desc = "Make splits equal size (leaves explorer alone)" })
 
 -- Original mapping (commented for reference):
 -- keymap.set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" })
@@ -84,7 +101,7 @@ keymap.set("n", "<leader>wj", "<cmd>wincmd j<CR>", { desc = "Move to bottom wind
 keymap.set("n", "<leader>wk", "<cmd>wincmd k<CR>", { desc = "Move to top window" })
 keymap.set("n", "<leader>wl", "<cmd>wincmd l<CR>", { desc = "Move to right window" })
 keymap.set("n", "<leader>wo", "<cmd>only<CR>", { desc = "Close all other windows" })
-keymap.set("n", "<leader>wR", "<cmd>wincmd r<CR>", { desc = "Rotate windows" })
+keymap.set("n", "<leader>wr", "<cmd>wincmd r<CR>", { desc = "Rotate windows" })
 
 -- ================================================================
 -- TAB MANAGEMENT
